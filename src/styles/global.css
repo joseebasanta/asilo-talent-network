@@ -52,30 +52,6 @@
   --gutter: clamp(1.25rem, 7vw, 6.25rem);
 }
 
-/* Light theme — same system, neutrals inverted. Chromatic tiles keep their colors. */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --obsidian: #f5f5f7;
-  --abyss: #ececee;
-  --graphite: #e2e2e6;
-  --steel: #d2d2d7;
-  --silver: #17181a;
-  --fog: #6e6f71;
-  --ash: #55565a;
-  --cloud: #1b1c1d;
-  --pure: #0f1011;
-  --void: #ffffff;
-  --bg-rgb: 245, 245, 247;
-  --abyss-rgb: 236, 236, 238;
-  --fg-rgb: 15, 16, 17;
-  --pure-hover: #2e2e2e;
-  --inv-copy: #e6e6e8;
-  --slate-700: #dcdce0;
-  --slate-800: #e2e2e6;
-  --slate-900: #e9e9ec;
-}
-:root[data-theme="light"] :is(.brand-mark, .hero-eyebrow-brace, .modal-success-check, .logo-upload-icon img) { filter: invert(1); }
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -143,18 +119,6 @@ a { color: inherit; }
 }
 .join .pixel-icon { width: 20px; height: 20px; }
 .header-actions { display: flex; align-items: center; gap: .75rem; }
-.theme-toggle {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; padding: 0; border: 1px solid var(--sky-alpha-24); border-radius: 8px;
-  background: transparent; color: var(--pure); cursor: pointer;
-  transition: background .2s ease, border-color .2s ease;
-}
-.theme-toggle:hover { background: var(--sky-alpha-10); border-color: var(--pure); }
-.theme-toggle:focus-visible { outline: 2px solid var(--pure); outline-offset: 2px; }
-.theme-toggle svg { width: 16px; height: 16px; display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle .icon-moon { display: none; }
-:root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
-:root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 .join:hover { background: var(--sky-alpha-24); }
 
 /* ---- Mobile hamburger menu (native <details>; shown ≤760px) ---- */
@@ -362,6 +326,8 @@ h1 {
 }
 
 @media (max-width: 760px) {
+  .header-inner { gap: .5rem; }
+  .header-actions { margin-inline-start: auto; }
   .nav-links { display: none; }
   .header-actions > .join { display: none; }
   .nav-menu { display: block; }

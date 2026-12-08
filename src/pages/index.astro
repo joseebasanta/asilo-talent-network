@@ -6,17 +6,9 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SeoHead from "../components/SeoHead.astro";
 import ThemeInit from "../components/ThemeInit.astro";
-import ProjectDirectory from "../components/ProjectDirectory.astro";
+import "../styles/landing.css";
+import featuredProjects from "../data/landing-projects.json";
 import LandingCtas from "../components/LandingCtas.astro";
-import { loadApprovedProjects } from "../lib/projects-loader";
-
-import { loadBuildersCount } from "../lib/builders-loader";
-
-const [projects, buildersCount] = await Promise.all([
-  loadApprovedProjects(),
-  loadBuildersCount(),
-]);
-
 export const prerender = false;
 Astro.response.headers.set("Cache-Control", "no-store");
 
@@ -24,7 +16,7 @@ const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "https://builders.a
 const canonical = `${siteUrl}/`;
 const pageTitle = "Asilo Builders — La comunidad de builders de Venezuela";
 const pageDescription =
-  "Asilo Builders | La comunidad de builders de Venezuela. Aprendemos y construimos.";
+  "La comunidad de founders, desarrolladores y diseñadores venezolanos. Conoce a otros builders y explora los proyectos que están construyendo.";
 ---
 
 <!doctype html>
@@ -40,53 +32,73 @@ const pageDescription =
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <SiteHeader home />
-    <main id="contenido">
-      <div class="hero">
-        <canvas id="ascii" data-ascii-src="/ascii-skyline.png" aria-hidden="true"></canvas>
-        <div class="hero-veil" aria-hidden="true"></div>
-        <section class="hero-content" aria-labelledby="hero-title">
-        <p class="hero-eyebrow">
-          <img class="hero-eyebrow-brace" src="/icon-bracket-left.svg" alt="" aria-hidden="true" width="8" height="24" />
-          {buildersCount !== null && (
-            <span class="hero-eyebrow-count">+{buildersCount.toLocaleString("es-VE")}</span>
-          )}
-          <span class="hero-eyebrow-label">Builders forman parte</span>
-          <img class="hero-eyebrow-brace" src="/icon-bracket-right.svg" alt="" aria-hidden="true" width="8" height="24" />
-        </p>
-        <h1 id="hero-title">La comunidad de<br /><em>builders</em> de Venezuela</h1>
-        <p class="hero-sub">
-          Un espacio donde construir productos y crecer con IA es nuestro día a día. Impulsado por <a class="asilo-digital-link" href="https://www.asilodigital.com/">Asilo Digital</a>.
-        </p>
-        <LandingCtas />
-        <p class="hero-note">
-          <span class="account-out">Es gratis. Entra con Google o con tu correo.</span>
-          <a href="/proyectos">Explorar proyectos</a>
-        </p>
-        </section>
-      </div>
-
-    <span id="comunidad" class="fragment-alias" aria-hidden="true"></span>
-    <span id="beneficios" class="fragment-alias" aria-hidden="true"></span>
-    <span id="talent" class="fragment-alias" aria-hidden="true"></span>
-    <span id="unete" class="fragment-alias" aria-hidden="true"></span>
-    <ProjectDirectory projects={projects} />
-    <section class="cta" id="unete-cta" aria-labelledby="cta-title">
-      <div class="cta-inner">
-        <div class="cta-titles">
-          <h2 id="cta-title" class="cta-title" data-decode>Deja de construir solo</h2>
-          <p class="cta-sub" data-reveal="fade" style="--reveal-i: 1">¿Tienes un proyecto en marcha, usuarios reales o una idea que ya estás ejecutando? Cuéntanos qué estás construyendo.</p>
+    <main id="contenido" class="landing">
+      <section class="landing-hero" id="comunidad" aria-labelledby="hero-title">
+        <div class="landing-skyline" aria-hidden="true">
+          <canvas id="ascii" data-ascii-src="/ascii-skyline.png" aria-hidden="true"></canvas>
         </div>
-        <div class="cta-actions" data-reveal="fade" style="--reveal-i: 2">
+        <div class="landing-wrap landing-hero-inner" data-enter>
+          <h1 id="hero-title">La comunidad de <br /><em>builders</em> de Venezuela</h1>
+          <p>Reunimos a founders, desarrolladores y diseñadores venezolanos, dentro y fuera del país, para compartir avances, encontrar colaboradores y dar visibilidad a sus proyectos.</p>
           <LandingCtas />
         </div>
-      </div>
-    </section>
+      </section>
+
+      <dl class="landing-wrap landing-stats" aria-label="Asilo Builders en cifras" data-landing-reveal>
+        <div><dt>miembros</dt><dd>+200</dd></div>
+        <div><dt>proyectos</dt><dd>+80</dd></div>
+        <div><dt>sectores</dt><dd>22</dd></div>
+      </dl>
+
+      <section class="landing-vision" id="vision" aria-labelledby="vision-title">
+        <div class="landing-wrap landing-vision-inner" data-landing-reveal>
+          <h2 id="vision-title">Venezuela puede ser una <em>referencia en tecnología</em></h2>
+          <img class="landing-map" src="/landing/venezuela.svg" width="460" height="400" alt="" loading="lazy" />
+          <div class="landing-vision-copy">
+            <p>Ya hay equipos creando productos desde Venezuela y desde la diáspora. Queremos conectar a esas personas, hacer visible su trabajo y abrir más oportunidades para que sus proyectos crezcan.</p>
+            <ul class="landing-pillars">
+              <li><h3>Talento conectado</h3><p>Acercar a quienes construyen dentro y fuera del país.</p></li>
+              <li><h3>Proyectos visibles</h3><p>Mostrar qué están creando y a quién le sirve.</p></li>
+              <li><h3>Oportunidades para crecer</h3><p>Compartir avances, recibir feedback y encontrar colaboradores.</p></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="landing-wrap landing-projects" id="proyectos" aria-labelledby="landing-projects-title" data-landing-reveal>
+        <h2 id="landing-projects-title">¿Quiénes están en<br /> la comunidad?</h2>
+        <p>Conoce algunos de los proyectos que impulsan nuestros builders y las empresas donde trabajan.</p>
+        <ul class="landing-logo-grid" role="list">
+          {featuredProjects.map((project) => (
+            <li><a href={project.href} target="_blank" rel="noopener noreferrer">
+              <img src={project.logoUrl} alt={project.title} loading="lazy" decoding="async" />
+            </a></li>
+          ))}
+        </ul>
+        <a class="button button-secondary" href="/proyectos">Ver directorio</a>
+      </section>
+
+      <section class="landing-close" id="unete-cta" aria-labelledby="cta-title">
+        <div class="landing-wrap" data-landing-reveal>
+          <h2 id="cta-title">Construyamos juntos</h2>
+          <p>Si estás desarrollando un producto, haciendo crecer una startup o buscando con quién construir, súmate a la comunidad.</p>
+          <LandingCtas closing />
+        </div>
+      </section>
     </main>
     <SiteFooter home />
     <script>
-      import { initAsciiCursor } from "../scripts/ascii-cursor.js";
-      initAsciiCursor();
-      import "../scripts/scroll-reveal.js";
+      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const observer = new IntersectionObserver((entries) => {
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
+            target.classList.add("landing-visible");
+            observer.unobserve(target);
+          }
+        }, { rootMargin: "0px 0px -8% 0px" });
+
+        document.querySelectorAll("[data-landing-reveal]").forEach((section) => observer.observe(section));
+      }
     </script>
   </body>
 </html>

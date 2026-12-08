@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
-import { projects as placeholderProjects } from "../src/data/projects";
 import IndexPage from "../src/pages/index.astro";
 
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -17,8 +16,10 @@ describe("public shell", () => {
     const html = await renderShell();
 
     expect(html).toContain('<html lang="es">');
-    expect(html).toContain("La comunidad de<br><em>builders</em> de Venezuela");
-    expect(html).toContain('class="hero-eyebrow-count">+180</span>');
+    expect(html).toContain("La comunidad de <br><em>builders</em> de Venezuela");
+    for (const [value, label] of [["+200", "miembros"], ["+80", "proyectos"], ["22", "sectores"]]) {
+      expect(html).toContain(`<dt>${label}</dt><dd>${value}</dd>`);
+    }
     expect(html).toMatch(/<main\b/);
     expect(html).toContain("Navegación principal");
   });
@@ -26,9 +27,13 @@ describe("public shell", () => {
   it("preserves the live navigation and institutional sections", async () => {
     const html = await renderShell();
 
-    for (const label of ["Proyectos", "Recursos", "Entrar", "Crear cuenta", "Registra tu proyecto"]) {
+    for (const label of ["Directorio", "Recursos", "Ingresar"]) {
       expect(html).toContain(label);
     }
+    expect(html).not.toContain("Registra tu proyecto");
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
+    expect(header.match(/href="\/entrar">Ingresar<\/a>/g)).toHaveLength(2);
+    expect(header).not.toContain('href="/crear-cuenta"');
     // The "¿Qué hacemos?" and "¿Qué es Asilo Builders?" sections were removed from the design.
     expect(html).not.toContain("¿Qué hacemos?");
     expect(html).not.toContain("Reunir el talento");
@@ -53,8 +58,8 @@ describe("public shell", () => {
 
     expect(html).toMatch(/<img\b[^>]*class=["']brand-mark["'][^>]*src=["']\/logo-mark\.png["']/);
     expect(html).toMatch(/<span class=["']brand-name["']>Builders<\/span>/);
-    // Header "Registra tu proyecto" (desktop + mobile) and the signed-out and signed-in primary CTAs, twice (hero and closing).
-    expect((html.match(new RegExp(pixelArrowPath, "g")) ?? []).length).toBe(6);
+    // The signed-in announcements buttons retain their icons.
+    expect((html.match(new RegExp(pixelArrowPath, "g")) ?? []).length).toBe(2);
     expect(html).not.toContain("↗");
   });
 
@@ -90,53 +95,22 @@ describe("public shell", () => {
   });
 });
 
-describe("Proyectos directory (slice 1b-b)", () => {
-  it("renders the original placeholder projects with the directory CTA", async () => {
+describe("landing project showcase", () => {
+  it("shows the curated community logos in order", async () => {
     const html = await renderShell();
-
-    expect(html).toContain('class="prj-title" data-decode>Proyectos');
-    expect((html.match(/class="prj-item"/g) ?? []).length).toBe(placeholderProjects.length);
-    expect(html).toContain("Directorio de Builders");
-    expect(html).toContain("Por Carlos Mendoza");
-    expect((html.match(/<a\b[^>]*class=["']prj-item["'][^>]*href="#"/g) ?? []).length).toBe(placeholderProjects.length);
-    expect(html).toContain("Registra tu proyecto");
-    expect(html).toContain("¿Tienes un proyecto? Regístralo con tu cuenta y tendrá su propia página en el directorio.");
-  });
-
-  it("keeps project links local while using the Asilo Digital brand link", async () => {
-    const html = await renderShell();
-
-    expect((html.match(/href=["']https:\/\/www\.asilodigital\.com\/["']/g) ?? []).length).toBe(2);
-    const socialUrls = [
-      "https://www.instagram.com/asilodigitalcom/",
-      "https://x.com/asilodigital",
-      "https://www.linkedin.com/company/asilodigital/",
-    ];
-    for (const url of socialUrls) {
-      expect(html).toContain(`href="${url}" target="_blank" rel="noopener noreferrer"`);
-    }
-    const externalLinks = Array.from(html.matchAll(/href=["'](https?:\/\/[^"']+)["']/g), (match) => match[1]);
-    expect(externalLinks.sort()).toEqual([
-      "https://builders.asilodigital.com/",
-      "https://www.asilodigital.com/",
-      "https://www.asilodigital.com/",
-      ...socialUrls,
-    ].sort());
-    // Shared shell and form images, plus one local icon per placeholder project.
-    expect((html.match(/<img\b/g) ?? []).length).toBe(placeholderProjects.length + 7);
-    expect((html.match(/class="prj-placeholder"/g) ?? []).length).toBe(placeholderProjects.length);
-    expect(html).toContain('src="/logo-mark.png"');
+    expect(html).toContain("¿Quiénes están en");
+    const grid = html.match(/<ul class="landing-logo-grid"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? "";
+    expect([...grid.matchAll(/alt="([^"]+)"/g)].map((match) => match[1])).toEqual([
+      "30X", "Cashea", "Cognition", "Binance", "Outlayr", "Propiedash", "Suelo", "Orzatty",
+    ]);
+    expect(html).toContain('href="https://30x.com/" target="_blank" rel="noopener noreferrer"');
+    expect(html).toContain('href="/proyectos">Ver directorio</a>');
   });
 });
 
 describe("CTA heading", () => {
-  it("keeps decode text plain and lets mobile CSS control its two-line wrap", () => {
-    const page = readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8");
-    const styles = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
-
-    expect(page).toContain('data-decode>Deja de construir solo</h2>');
-    expect(page).not.toContain("cta-title-mobile-break");
-    expect(styles).toContain(".cta-title { max-width: 16ch; margin-inline: auto; }");
+  it("shows the agreed closing heading", async () => {
+    expect(await renderShell()).toContain('id="cta-title">Construyamos juntos</h2>');
   });
 
   it("invites visitors to join the community", async () => {
@@ -145,6 +119,7 @@ describe("CTA heading", () => {
     const button = cta.slice(cta.indexOf("button-primary"), cta.indexOf("</a>"));
 
     expect(button).toContain("Únete a la comunidad");
+    expect(button).not.toContain("<svg");
     expect(html).not.toContain("Llenar formulario");
   });
 
@@ -160,17 +135,17 @@ describe("landing calls to action", () => {
   it("sends visitors into the account flow and members to their area", async () => {
     const html = await renderShell();
     expect(html).toContain('class="button button-primary account-out" href="/crear-cuenta"');
-    expect(html).toContain('class="button button-secondary account-out" href="/onboarding?origen=proyecto"');
+    expect(html).toContain('class="button button-secondary" href="/proyectos"');
     expect(html).toContain('class="button button-primary account-in" href="/anuncios"');
-    expect(html).toContain('class="button button-secondary account-in" href="/onboarding?origen=proyecto"');
     // The old community dialog and sheet modal are no longer opened from the landing.
     expect(html).not.toContain('href="#unete"');
     expect(html).not.toContain("data-open-modal");
   });
 
-  it("keeps the hero reassurance and the directory CTA pointing at onboarding", async () => {
+  it("pairs the Venezuela vision with its original geographic illustration", async () => {
     const html = await renderShell();
-    expect(html).toContain("Es gratis. Entra con Google o con tu correo.");
-    expect(html).toMatch(/<a class="prj-cta" href="\/onboarding\?origen=proyecto">Registra tu proyecto<\/a>/);
+    expect(html).toContain("Venezuela puede ser una <em>referencia en tecnología</em>");
+    expect(html).toContain('src="/landing/venezuela.svg"');
+    expect(html).toContain("Explora el directorio");
   });
 });

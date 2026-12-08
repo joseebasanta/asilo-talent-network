@@ -10,7 +10,7 @@ if (!store.currentAccount()) {
   const view = store.publicProfile(root.dataset.id ?? "", true);
   body.hidden = false;
   if (!view || !view.profile) {
-    body.innerHTML = `<h1 id="founder-title" class="wizard-title">Perfil no encontrado</h1><a class="button button-primary" href="/proyectos">Ver proyectos</a>`;
+    body.innerHTML = `<h1 id="founder-title" class="wizard-title">Perfil no encontrado</h1><a class="button button-primary" href="/proyectos">Ver directorio</a>`;
   } else {
     const { card, profile } = view;
     document.title = `${card.name} | Asilo Builders`;

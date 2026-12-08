@@ -3,7 +3,7 @@ import CommunityForm from "./CommunityForm.astro";
 interface Props { home?: boolean; }
 const { home = false } = Astro.props;
 ---
-    <footer class="site-footer" data-footer-cursor={!home || undefined}>
+    <footer class="site-footer"={!home || undefined}>
       <canvas class="footer-ascii" data-ascii-src="/bg-2-footer.png" aria-hidden="true"></canvas>
       <div class="footer-inner">
         <div class="footer-brand">
@@ -14,7 +14,7 @@ const { home = false } = Astro.props;
           <ul class="footer-linklist">
             <li><a href="mailto:hello@asilodigital.com">hello@asilodigital.com</a></li>
             <li><a href="#">WhatsApp</a></li>
-            <li><a href="/proyectos">Proyectos</a></li>
+            <li><a href="/proyectos">Directorio</a></li>
             <li>
               <a class="footer-top" href="#contenido">
                 Volver arriba
@@ -40,7 +40,4 @@ const { home = false } = Astro.props;
 <script>
   import "../scripts/analytics";
   import "../scripts/ascii-background.js";
-  import { initAsciiCursor } from "../scripts/ascii-cursor.js";
-  const footer = document.querySelector<HTMLElement>("[data-footer-cursor]");
-  if (footer) initAsciiCursor(footer);
 </script>
