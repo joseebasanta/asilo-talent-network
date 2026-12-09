@@ -13,7 +13,7 @@ const cards = [
 ---
 
 <section id="recursos" class="resource-showcase" aria-labelledby="resource-title">
-  <h2 id="resource-title" class="landing-wrap">Recursos para <em>construir</em></h2>
+  <h2 id="resource-title" class="landing-wrap" data-scroll-group>Recursos para <em>construir</em></h2>
   <div class="resource-stage">
     <ul class="resource-strip" tabindex="0" aria-label="MCP, eventos y asesorías de Asilo">
       {cards.map(card => <li><figure data-device={card.device || undefined}>
@@ -23,7 +23,7 @@ const cards = [
     </ul>
     <div class="resource-cylinder"></div>
   </div>
-  <div class="landing-wrap resource-details">
+  <div class="landing-wrap resource-details" data-scroll-group>
     <h3>MCP, eventos y asesorías de Asilo</h3>
     <p>En nuestra biblioteca también encontrarás componentes y referencias para tu próximo diseño.</p>
     <a class="resource-link-cta" href="/recursos">Explorar recursos <span aria-hidden="true">→</span></a>

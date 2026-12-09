@@ -48,14 +48,14 @@ const pageDescription =
         </div>
       </section>
 
-      <dl class="landing-wrap landing-stats" aria-label="Asilo Builders en cifras" data-landing-reveal>
+      <dl class="landing-wrap landing-stats" aria-label="Asilo Builders en cifras" data-scroll-group>
         <div><dt>miembros</dt><dd>+200</dd></div>
         <div><dt>proyectos</dt><dd>+80</dd></div>
         <div><dt>sectores</dt><dd>22</dd></div>
       </dl>
 
       <section class="landing-vision" id="vision" aria-labelledby="vision-title">
-        <div class="landing-wrap landing-vision-inner" data-landing-reveal>
+        <div class="landing-wrap landing-vision-inner" data-scroll-group>
           <h2 id="vision-title">Venezuela es <em class="gradient-text">tierra fértil</em> para la tecnología</h2>
           <VenezuelaMap />
           <div class="landing-vision-copy">
@@ -71,7 +71,7 @@ const pageDescription =
 
       <ResourceShowcase />
 
-      <section class="landing-wrap landing-projects" id="proyectos" aria-labelledby="landing-projects-title" data-landing-reveal>
+      <section class="landing-wrap landing-projects" id="proyectos" aria-labelledby="landing-projects-title" data-scroll-group>
         <h2 id="landing-projects-title">¿Quiénes están en<br /> la comunidad?</h2>
         <p>Conoce algunos de los proyectos que impulsan nuestros builders y las empresas donde trabajan.</p>
         <ul class="landing-logo-grid" role="list">
@@ -87,7 +87,7 @@ const pageDescription =
     </main>
     <SiteFooter home>
       <section class="landing landing-close" id="unete-cta" aria-labelledby="cta-title">
-        <div class="landing-wrap" data-landing-reveal>
+        <div class="landing-wrap" data-scroll-group>
           <h2 id="cta-title">Construyamos el milagro tecnológico venezolano</h2>
           <p>Trae lo que estás construyendo. En Asilo encontrarás con quién probarlo, lanzarlo y hacerlo crecer.</p>
           <LandingCtas closing />
@@ -97,6 +97,7 @@ const pageDescription =
     <script>
       import { initNeonGlyphsHero } from "../scripts/neon-glyphs-hero.js";
       import { HERO_GLYPHS, DEV_GLYPH_START } from "../scripts/venezuelan-glyphs.js";
+      import { initLandingScrollMotion } from "../scripts/landing-scroll-motion.js";
       initNeonGlyphsHero(document.getElementById("hero-stage"), {
         colors: ["#fafcff", "#dde4ee", "#b6c0cf", "#8b95a5", "#606978"],
         touchColors: ["#ffd426", "#2979ff", "#ff293b"],
@@ -131,17 +132,7 @@ const pageDescription =
         }).observe(gradientText);
       }
 
-      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const observer = new IntersectionObserver((entries) => {
-          for (const { isIntersecting, target } of entries) {
-            if (!isIntersecting) continue;
-            target.classList.add("landing-visible");
-            observer.unobserve(target);
-          }
-        }, { rootMargin: "0px 0px -8% 0px" });
-
-        document.querySelectorAll("[data-landing-reveal]").forEach((section) => observer.observe(section));
-      }
+      initLandingScrollMotion();
     </script>
   </body>
 </html>

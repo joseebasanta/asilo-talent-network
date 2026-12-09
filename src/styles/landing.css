@@ -48,7 +48,12 @@
 }
 .landing-stats div { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 1.35rem .35rem; }
 .landing-stats div + div { border-inline-start: 1px solid var(--sky-alpha-16); }
-.landing-stats dd { margin: 0; color: var(--pure); font: 400 clamp(2rem, 4.8vw, 3.6rem)/1 var(--font-display); }
+.landing-stats dd {
+  margin: 0;
+  color: var(--pure);
+  font: 400 clamp(2rem, 4.8vw, 3.6rem)/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
 .landing-stats dt { order: 1; color: var(--blue-700); font: 500 clamp(.68rem, 1.2vw, .8rem)/1.2 var(--font-mono); text-transform: uppercase; }
 
 .landing-vision { background: var(--abyss); }
@@ -91,6 +96,7 @@
 .landing-vision-copy > p { margin-top: 0; color: var(--pure); }
 .landing-pillars { margin: 1.65rem 0 0; padding: 0; list-style: none; }
 .landing-pillars li {
+  position: relative;
   display: grid;
   gap: .375rem;
   padding-block: clamp(1rem, 1.6vw, 1.375rem);
@@ -144,15 +150,240 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .landing-hero [data-enter] { animation: landing-enter .65s var(--ease-out) both; }
-  .landing [data-landing-reveal].landing-visible {
-    animation: landing-enter .52s var(--ease-out);
+  /* Hero mount support choreography (WarpText leads on its own intro shader) */
+  .landing-hero-inner > p {
+    animation: hero-support-in 540ms var(--ease-out) 110ms both;
   }
-  .landing-logo-grid img { transition: transform .2s var(--ease-out); }
-  .landing-logo-grid a:is(:hover, :focus-visible) img { transform: translateY(-2px); }
-  .landing .button:active { transform: translateY(1px); }
+  .landing-hero-inner > .actions {
+    animation: hero-cta-in 500ms var(--ease-out) 200ms both;
+  }
+
+  /* Scroll-driven compositor effects (zero JS overhead) */
+  @supports (animation-timeline: scroll()) {
+    body:has(.landing)::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      width: 100%;
+      height: 2px;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--map-blue), var(--landing-accent));
+      opacity: .72;
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: landing-scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .landing-hero {
+      view-timeline: --hero-exit block;
+    }
+    .landing-hero-inner {
+      animation: hero-scroll-recede linear both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 95%;
+    }
+    .landing-vision .landing-map {
+      animation: map-scroll-float linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  /* Progressive-enhancement section choreography (Lead -> Support, shrinking gaps) */
+  html.has-scroll-motion .landing-stats dd {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
+  }
+  html.has-scroll-motion .landing-stats dt {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  }
+  html.has-scroll-motion .landing-stats > div:nth-child(1) dd { transition-delay: 0ms; }
+  html.has-scroll-motion .landing-stats > div:nth-child(2) dd { transition-delay: 75ms; }
+  html.has-scroll-motion .landing-stats > div:nth-child(3) dd { transition-delay: 135ms; }
+  html.has-scroll-motion .landing-stats > div:nth-child(1) dt { transition-delay: 90ms; }
+  html.has-scroll-motion .landing-stats > div:nth-child(2) dt { transition-delay: 165ms; }
+  html.has-scroll-motion .landing-stats > div:nth-child(3) dt { transition-delay: 225ms; }
+  html.has-scroll-motion .landing-stats[data-revealed] :is(dd, dt) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Vision section: Lead title -> Map artwork -> Editorial copy -> 3 Pillars wave */
+  html.has-scroll-motion .landing-vision-inner h2 {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 620ms var(--ease-out) 0ms, transform 620ms var(--ease-out) 0ms;
+  }
+  html.has-scroll-motion .landing-vision-inner .map-artwork {
+    opacity: 0;
+    transform: translateY(14px) scale(.96);
+    transition: opacity 680ms var(--ease-out) 80ms, transform 680ms var(--ease-out) 80ms;
+  }
+  html.has-scroll-motion .landing-vision-inner .landing-vision-copy > p {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 540ms var(--ease-out) 130ms, transform 540ms var(--ease-out) 130ms;
+  }
+  html.has-scroll-motion .landing-vision-inner .landing-pillars li {
+    opacity: 0;
+    transform: translateY(16px);
+    border-top-color: transparent;
+    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+  html.has-scroll-motion .landing-vision-inner .landing-pillars li::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--sky-alpha-16);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 560ms var(--ease-out);
+  }
+  html.has-scroll-motion .landing-vision-inner .landing-pillars li:nth-child(1),
+  html.has-scroll-motion .landing-vision-inner .landing-pillars li:nth-child(1)::before { transition-delay: 200ms; }
+  html.has-scroll-motion .landing-vision-inner .landing-pillars li:nth-child(2),
+  html.has-scroll-motion .landing-vision-inner .landing-pillars li:nth-child(2)::before { transition-delay: 275ms; }
+  html.has-scroll-motion .landing-vision-inner .landing-pillars li:nth-child(3),
+  html.has-scroll-motion .landing-vision-inner .landing-pillars li:nth-child(3)::before { transition-delay: 335ms; }
+  html.has-scroll-motion .landing-vision-inner[data-revealed] h2,
+  html.has-scroll-motion .landing-vision-inner[data-revealed] .map-artwork,
+  html.has-scroll-motion .landing-vision-inner[data-revealed] .landing-vision-copy > p,
+  html.has-scroll-motion .landing-vision-inner[data-revealed] .landing-pillars li {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  html.has-scroll-motion .landing-vision-inner[data-revealed] .landing-pillars li::before {
+    transform: scaleX(1);
+  }
+
+  /* Resource showcase: Lead title + Support footer copy (carousel stage stays self-managed) */
+  html.has-scroll-motion .resource-showcase h2[data-scroll-group] {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+  }
+  html.has-scroll-motion .resource-showcase h2[data-revealed] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  html.has-scroll-motion .resource-details h3 {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 520ms var(--ease-out) 0ms, transform 520ms var(--ease-out) 0ms;
+  }
+  html.has-scroll-motion .resource-details p {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 480ms var(--ease-out) 70ms, transform 480ms var(--ease-out) 70ms;
+  }
+  html.has-scroll-motion .resource-details .resource-link-cta {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 460ms var(--ease-out) 130ms, transform 460ms var(--ease-out) 130ms;
+  }
+  html.has-scroll-motion .resource-details[data-revealed] :is(h3, p, .resource-link-cta) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Projects showcase: Lead title -> intro -> diagonal wave across 4x2 logo grid -> CTA */
+  html.has-scroll-motion .landing-projects h2 {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 620ms var(--ease-out) 0ms, transform 620ms var(--ease-out) 0ms;
+  }
+  html.has-scroll-motion .landing-projects > p {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 500ms var(--ease-out) 85ms, transform 500ms var(--ease-out) 85ms;
+  }
+  html.has-scroll-motion .landing-projects .landing-logo-grid li {
+    opacity: 0;
+    transform: translateY(14px) scale(.96);
+    transition: opacity 460ms var(--ease-out), transform 460ms var(--ease-out);
+  }
+  /* Diagonal wave across the 4x2 grid (shrinking gaps: 120 -> 165 -> 205 -> 240 -> 270ms) */
+  html.has-scroll-motion .landing-projects .landing-logo-grid li:nth-child(1) { transition-delay: 120ms; }
+  html.has-scroll-motion .landing-projects .landing-logo-grid li:nth-child(2),
+  html.has-scroll-motion .landing-projects .landing-logo-grid li:nth-child(5) { transition-delay: 165ms; }
+  html.has-scroll-motion .landing-projects .landing-logo-grid li:nth-child(3),
+  html.has-scroll-motion .landing-projects .landing-logo-grid li:nth-child(6) { transition-delay: 205ms; }
+  html.has-scroll-motion .landing-projects .landing-logo-grid li:nth-child(4),
+  html.has-scroll-motion .landing-projects .landing-logo-grid li:nth-child(7) { transition-delay: 240ms; }
+  html.has-scroll-motion .landing-projects .landing-logo-grid li:nth-child(8) { transition-delay: 270ms; }
+  html.has-scroll-motion .landing-projects > .button {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 460ms var(--ease-out) 220ms, transform 460ms var(--ease-out) 220ms,
+      background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  html.has-scroll-motion .landing-projects[data-revealed] h2,
+  html.has-scroll-motion .landing-projects[data-revealed] > p,
+  html.has-scroll-motion .landing-projects[data-revealed] .landing-logo-grid li,
+  html.has-scroll-motion .landing-projects[data-revealed] > .button {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Closing CTA inside home footer (FooterHands & FooterGradient stay self-managed) */
+  html.has-scroll-motion .landing-close .landing-wrap h2 {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 660ms var(--ease-out) 0ms, transform 660ms var(--ease-out) 0ms;
+  }
+  html.has-scroll-motion .landing-close .landing-wrap p {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 540ms var(--ease-out) 95ms, transform 540ms var(--ease-out) 95ms;
+  }
+  html.has-scroll-motion .landing-close .landing-wrap .actions {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 500ms var(--ease-out) 170ms, transform 500ms var(--ease-out) 170ms;
+  }
+  html.has-scroll-motion .landing-close .landing-wrap[data-revealed] :is(h2, p, .actions) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .landing-logo-grid img { transition: transform 200ms var(--ease-out); }
+  .resource-link-cta span { display: inline-block; transition: transform 180ms var(--ease-out); }
+  .landing .button:active { transform: translateY(1px) scale(.98); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .landing-logo-grid a:is(:hover, :focus-visible) img { transform: translateY(-2px); }
+    .resource-link-cta:is(:hover, :focus-visible) span { transform: translateX(4px); }
+  }
 }
-@keyframes landing-enter {
-  from { opacity: .72; transform: translateY(.65rem); }
+
+@keyframes hero-support-in {
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hero-cta-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes landing-scroll-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes hero-scroll-recede {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: .24; transform: translateY(-48px) scale(.97); }
+}
+@keyframes map-scroll-float {
+  from { transform: translateY(14px); }
+  to { transform: translateY(-14px); }
 }
