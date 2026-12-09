@@ -5,6 +5,8 @@ import "../styles/motion.css";
 import "../styles/landing.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import WarpText from "../components/WarpText.astro";
+import VenezuelaMap from "../components/VenezuelaMap.astro";
+import ResourceShowcase from "../components/ResourceShowcase.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SeoHead from "../components/SeoHead.astro";
 import ThemeInit from "../components/ThemeInit.astro";
@@ -40,7 +42,7 @@ const pageDescription =
         <canvas id="hero-neon" class="hero-neon-canvas" aria-hidden="true"></canvas>
         <div class="hero-veil" aria-hidden="true"></div>
         <div class="landing-wrap landing-hero-inner hero-content" data-enter>
-          <WarpText id="hero-title">La comunidad de<br /> builders de Venezuela</WarpText>
+          <WarpText id="hero-title">La comunidad de <br /><em data-warp-glitch>builders</em> de Venezuela</WarpText>
           <p>Reunimos a founders, desarrolladores y diseñadores venezolanos, dentro y fuera del país, para compartir avances, encontrar colaboradores y dar visibilidad a sus proyectos.</p>
           <LandingCtas />
         </div>
@@ -54,18 +56,20 @@ const pageDescription =
 
       <section class="landing-vision" id="vision" aria-labelledby="vision-title">
         <div class="landing-wrap landing-vision-inner" data-landing-reveal>
-          <h2 id="vision-title">Venezuela puede ser una <em>referencia en tecnología</em></h2>
-          <img class="landing-map" src="/landing/venezuela.svg" width="460" height="400" alt="" loading="lazy" />
+          <h2 id="vision-title">Venezuela es <em class="gradient-text">tierra fértil</em> para la tecnología</h2>
+          <VenezuelaMap />
           <div class="landing-vision-copy">
-            <p>Ya hay equipos creando productos desde Venezuela y desde la diáspora. Queremos conectar a esas personas, hacer visible su trabajo y abrir más oportunidades para que sus proyectos crezcan.</p>
+            <p>Equipos venezolanos ya están lanzando productos dentro y fuera del país. En Asilo probamos sus primeras versiones y los conectamos con personas que pueden ayudarles a dar el siguiente paso.</p>
             <ul class="landing-pillars">
-              <li><h3>Talento conectado</h3><p>Acercar a quienes construyen dentro y fuera del país.</p></li>
-              <li><h3>Proyectos visibles</h3><p>Mostrar qué están creando y a quién le sirve.</p></li>
-              <li><h3>Oportunidades para crecer</h3><p>Compartir avances, recibir feedback y encontrar colaboradores.</p></li>
+              <li><h3>Conecta</h3><p>Conoce a quienes construyen dentro y fuera del país.</p></li>
+              <li><h3>Comparte</h3><p>Muestra tu proyecto y a quién ayuda.</p></li>
+              <li><h3>Colabora</h3><p>Intercambia ideas y encuentra equipo.</p></li>
             </ul>
           </div>
         </div>
       </section>
+
+      <ResourceShowcase />
 
       <section class="landing-wrap landing-projects" id="proyectos" aria-labelledby="landing-projects-title" data-landing-reveal>
         <h2 id="landing-projects-title">¿Quiénes están en<br /> la comunidad?</h2>
@@ -80,15 +84,16 @@ const pageDescription =
         <a class="button button-secondary" href="/proyectos">Ver directorio</a>
       </section>
 
-      <section class="landing-close" id="unete-cta" aria-labelledby="cta-title">
+    </main>
+    <SiteFooter home>
+      <section class="landing landing-close" id="unete-cta" aria-labelledby="cta-title">
         <div class="landing-wrap" data-landing-reveal>
-          <h2 id="cta-title">Construyamos juntos</h2>
-          <p>Si estás desarrollando un producto, haciendo crecer una startup o buscando con quién construir, súmate a la comunidad.</p>
+          <h2 id="cta-title">Construyamos el milagro tecnológico venezolano</h2>
+          <p>Trae lo que estás construyendo. En Asilo encontrarás con quién probarlo, lanzarlo y hacerlo crecer.</p>
           <LandingCtas closing />
         </div>
       </section>
-    </main>
-    <SiteFooter home />
+    </SiteFooter>
     <script>
       import { initNeonGlyphsHero } from "../scripts/neon-glyphs-hero.js";
       import { HERO_GLYPHS, DEV_GLYPH_START } from "../scripts/venezuelan-glyphs.js";
@@ -118,6 +123,13 @@ const pageDescription =
         mouseInteraction: true,
         burstOnClick: true,
       });
+
+      const gradientText = document.querySelector("#vision-title .gradient-text");
+      if (gradientText && "IntersectionObserver" in window) {
+        new IntersectionObserver(([entry]) => {
+          entry.target.toggleAttribute("data-in-view", entry.isIntersecting);
+        }).observe(gradientText);
+      }
 
       if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const observer = new IntersectionObserver((entries) => {

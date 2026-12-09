@@ -16,19 +16,29 @@ interface Props {
     container-type: inline-size;
     width: 100%;
     max-width: none;
-    min-height: 320px;
+    min-height: 280px;
     font-family: var(--font-text);
     font-weight: 700;
     font-variation-settings: normal;
     letter-spacing: -0.06em;
+    line-height: 0.98;
   }
 
   .warp-text-copy {
     /* Fit the longer Spanish line on desktop. Allow natural wraps on phones. */
-    font-size: min(clamp(3rem, 10vw, 9rem), max(3rem, 8cqw));
+    font-size: min(clamp(2.75rem, 8.6vw, 6.25rem), max(2.75rem, 7.6cqw));
     letter-spacing: -0.06em;
+    line-height: 1.02;
     text-wrap: balance;
     overflow-wrap: anywhere;
+  }
+
+  .warp-text-copy em {
+    font-family: "Geist Mono", var(--font-mono);
+    font-style: normal;
+    font-weight: 500;
+    font-size: 0.94em;
+    letter-spacing: -0.04em;
   }
 
   @media (max-width: 48rem) {

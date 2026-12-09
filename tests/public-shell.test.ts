@@ -16,7 +16,8 @@ describe("public shell", () => {
     const html = await renderShell();
 
     expect(html).toContain('<html lang="es">');
-    expect(html).toContain("La comunidad de<br> builders de Venezuela");
+    expect(html).toMatch(/La comunidad de <br><em data-warp-glitch(?:="")?>builders<\/em> de Venezuela/);
+    expect(html.match(/\bdata-warp-glitch\b/g)).toHaveLength(1);
     for (const [value, label] of [["+200", "miembros"], ["+80", "proyectos"], ["22", "sectores"]]) {
       expect(html).toContain(`<dt>${label}</dt><dd>${value}</dd>`);
     }
@@ -97,6 +98,20 @@ describe("public shell", () => {
 });
 
 describe("landing project showcase", () => {
+  it("places the resource gallery after the vision with accessible images and a library link", async () => {
+    const html = await renderShell();
+    const start = html.indexOf('id="recursos"');
+    expect(start).toBeGreaterThan(html.indexOf('id="vision"'));
+    expect(start).toBeLessThan(html.indexOf('id="proyectos"'));
+    const section = html.slice(start, html.indexOf("</section>", start));
+    expect(section).toContain('href="/recursos"');
+    const photos = [...section.matchAll(/<img\b[^>]*src="(\/landing\/recursos\/[^"]+)"[^>]*alt="([^"]+)"/g)];
+    expect(photos).toHaveLength(8);
+    for (const [, path] of photos) {
+      expect(readFileSync(new URL(`../public${path}`, import.meta.url)).length).toBeGreaterThan(0);
+    }
+  });
+
   it("shows the curated community logos in order", async () => {
     const html = await renderShell();
     expect(html).toContain("¿Quiénes están en");
@@ -110,8 +125,20 @@ describe("landing project showcase", () => {
 });
 
 describe("CTA heading", () => {
+  it("shares the decorative footer background between the closing CTA and contact links", async () => {
+    const html = await renderShell();
+    const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "";
+    expect(footer).toMatch(/<div class="footer-dither" aria-hidden="true"/);
+    expect(footer).toMatch(/<div class="footer-hands" aria-hidden="true"/);
+    expect(footer).toMatch(/class="hand human"[\s\S]*?class="hand robot"/);
+    expect(footer).not.toContain("<canvas");
+    expect(footer).toContain('id="unete-cta"');
+    expect(footer).toContain('href="mailto:hello@asilodigital.com"');
+    expect(footer).not.toContain("bg-2-footer.png");
+  });
+
   it("shows the agreed closing heading", async () => {
-    expect(await renderShell()).toContain('id="cta-title">Construyamos juntos</h2>');
+    expect(await renderShell()).toContain('id="cta-title">Construyamos el milagro tecnológico venezolano</h2>');
   });
 
   it("invites visitors to join the community", async () => {
@@ -119,7 +146,7 @@ describe("CTA heading", () => {
     const cta = html.slice(html.indexOf('id="unete-cta"'));
     const button = cta.slice(cta.indexOf("button-primary"), cta.indexOf("</a>"));
 
-    expect(button).toContain("Únete a la comunidad");
+    expect(button).toContain("Quiero construir con Asilo");
     expect(button).not.toContain("<svg");
     expect(html).not.toContain("Llenar formulario");
   });
@@ -145,8 +172,22 @@ describe("landing calls to action", () => {
 
   it("pairs the Venezuela vision with its original geographic illustration", async () => {
     const html = await renderShell();
-    expect(html).toContain("Venezuela puede ser una <em>referencia en tecnología</em>");
-    expect(html).toContain('src="/landing/venezuela.svg"');
+    expect(html).toContain('Venezuela es <em class="gradient-text">tierra fértil</em> para la tecnología');
+    expect(html.match(/class="gradient-text"/g)).toHaveLength(1);
+    const vision = html.split('id="vision"')[1].split("</section>")[0];
+    expect(vision).toMatch(/class="landing-map"[^>]*aria-hidden="true"/);
+    expect(vision).toMatch(/<img[^>]*width="460"[^>]*height="400"[^>]*alt=""/);
+    expect(vision).toContain('class="map-slats"');
+    expect(vision).toMatch(/<image[^>]*href="\/landing\/venezuela\.svg"[^>]*>[\s\S]*?<image[^>]*class="esequibo-mask"[^>]*href="\/landing\/esequibo\.svg"/);
+    expect(vision).toContain('src="/landing/map-swell.png"');
     expect(html).toContain("Explora el directorio");
+  });
+
+  it("limits the entrance glitch to a pointer-transparent copy of the Esequibo", () => {
+    const component = readFileSync(new URL("../src/components/VenezuelaMap.astro", import.meta.url), "utf8");
+    const overlay = component.match(/\.landing-map\[data-entered\]::after\s*\{([^}]+)\}/)?.[1] ?? "";
+    expect(overlay).toContain('url("/landing/esequibo.svg")');
+    expect(overlay).toContain("pointer-events: none");
+    expect(overlay).not.toContain("infinite");
   });
 });

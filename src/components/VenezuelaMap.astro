@@ -1,0 +1,81 @@
+<div class="landing-map" aria-hidden="true">
+  <svg width="0" height="0" class="map-defs" focusable="false">
+    <defs>
+      <mask id="vision-territories" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="0" y="0" width="1" height="1" style="mask-type: alpha">
+        <image href="/landing/venezuela.svg" width="1" height="1" preserveAspectRatio="none" />
+        <image class="esequibo-mask" href="/landing/esequibo.svg" width="1" height="1" preserveAspectRatio="none" />
+      </mask>
+    </defs>
+  </svg>
+  <div class="map-artwork">
+    <img src="/landing/map-swell.png" width="460" height="400" alt="" loading="lazy" />
+    <div class="map-slats"></div>
+  </div>
+</div>
+
+<style>
+  .landing-map { position: relative; }
+  .map-defs { position: absolute; }
+  .map-artwork { position: relative; mask: url(#vision-territories); }
+  img { display: block; width: 100%; height: auto; }
+  .map-slats { position: absolute; inset: 0; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .esequibo-mask { opacity: 0; }
+    .landing-map[data-entered] .esequibo-mask {
+      opacity: 1;
+      transition: opacity 280ms var(--ease-out) 1050ms;
+    }
+    .landing-map[data-entered]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: url("/landing/esequibo.svg") center / contain no-repeat;
+      opacity: 0;
+      animation: esequibo-glitch 600ms steps(1, end) 650ms;
+    }
+  }
+
+  @keyframes esequibo-glitch {
+    0%  { clip-path: inset(46% 0 50%); transform: translateX(2.5%); opacity: .6; }
+    34% { clip-path: inset(61% 0 32%); transform: translateX(.8%); opacity: .75; }
+    62% { clip-path: inset(44% 0 41%); transform: translateX(1.4%); opacity: .85; }
+    82% { clip-path: inset(44% 0 41%); transform: none; opacity: .75; animation-timing-function: ease-out; }
+    to  { clip-path: inset(44% 0 41%); transform: none; opacity: 0; }
+  }
+</style>
+
+<script>
+  const staticMap = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+  const revealTerritory = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || entry.intersectionRatio < 0.45) continue;
+      revealTerritory.unobserve(entry.target);
+      entry.target.setAttribute("data-entered", "");
+    }
+  }, { threshold: 0.45 });
+
+  const prepareWave = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      prepareWave.unobserve(entry.target);
+      const surface = entry.target.querySelector<HTMLElement>(".map-slats")!;
+      let stop: (() => void) | undefined;
+      async function syncMotion() {
+        if (staticMap.matches) {
+          stop?.();
+          stop = undefined;
+          return;
+        }
+        const { mountMicroSlats } = await import("../scripts/micro-slats.js");
+        if (!staticMap.matches && !stop) stop = mountMicroSlats(surface);
+      }
+      staticMap.addEventListener("change", syncMotion);
+      void syncMotion();
+    }
+  }, { rootMargin: "240px 0px" });
+  document.querySelectorAll(".landing-map").forEach(map => {
+    prepareWave.observe(map);
+    revealTerritory.observe(map);
+  });
+</script>

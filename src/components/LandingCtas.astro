@@ -5,7 +5,7 @@ const arrow = "M4.8 13.1H13.2V14.5H4.8V13.1ZM4.8 0.5H13.2V1.9H4.8V0.5ZM13.2 1.9H
 ---
 <div class="actions">
   <a class="button button-primary account-out" href="/crear-cuenta">
-    Únete a la comunidad
+    {closing ? "Quiero construir con Asilo" : "Únete a la comunidad"}
   </a>
   {!closing && <a class="button button-secondary" href="/proyectos">Explora el directorio</a>}
   <a class="button button-primary account-in" href="/anuncios">

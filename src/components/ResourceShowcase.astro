@@ -1,0 +1,109 @@
+---
+// Photographs from Unsplash. The interface references come from the Ultramare X collection.
+const cards = [
+  { file: "music", device: true, title: "MCP de Asilo", subtitle: "Entrena tu ojo con referencias de diseño de la biblioteca Ultramare.", alt: "Interfaz de música con una lista de reproducción y portadas a color." },
+  { file: "advice", title: "Asesorías de Asilo", subtitle: "Te conectamos con profesionales que ya han lanzado y validado productos.", alt: "Dos personas revisan juntas un proyecto frente a un monitor." },
+  { file: "assistant", device: true, title: "MCP de Asilo", subtitle: "Dale a tu asistente de IA referencias de buen diseño.", alt: "Pantalla de un asistente de IA con sugerencias para empezar una conversación." },
+  { file: "event", title: "Eventos de Asilo", subtitle: "Organizamos encuentros para quienes construyen tecnología.", alt: "Asistentes siguen una charla desde las butacas de un auditorio." },
+  { file: "workout", device: true, title: "MCP de Asilo", subtitle: "Aprende de estas interfaces qué destacar y qué dejar en segundo plano.", alt: "Panel de entrenamiento con métricas de actividad y ejercicios por grupo muscular." },
+  { file: "team", title: "Asesorías de Asilo", subtitle: "Revisa tu prototipo con alguien que ya pasó por esa etapa.", alt: "Un equipo trabaja alrededor de una mesa con sus portátiles abiertos." },
+  { file: "flights", device: true, title: "MCP de Asilo", subtitle: "Compara componentes antes de elegir el que tu producto necesita.", alt: "Interfaz de viajes con tarjetas para elegir destino y consultar precios." },
+  { file: "workshop", title: "Cobertura de Asilo", subtitle: "Cubrimos eventos de tecnología y te contamos qué se aprendió.", alt: "Participantes trabajan juntos con portátiles en una mesa compartida." },
+];
+---
+
+<section id="recursos" class="resource-showcase" aria-labelledby="resource-title">
+  <h2 id="resource-title" class="landing-wrap">Recursos para <em>construir</em></h2>
+  <div class="resource-stage">
+    <ul class="resource-strip" tabindex="0" aria-label="MCP, eventos y asesorías de Asilo">
+      {cards.map(card => <li><figure data-device={card.device || undefined}>
+        <img src={`/landing/recursos/${card.file}.webp`} alt={card.alt} width={card.device ? 642 : 540} height={card.device ? 1350 : 720} loading="lazy" decoding="async" />
+        <figcaption><strong>{card.title}</strong><span>{card.subtitle}</span></figcaption>
+      </figure></li>)}
+    </ul>
+    <div class="resource-cylinder"></div>
+  </div>
+  <div class="landing-wrap resource-details">
+    <h3>MCP, eventos y asesorías de Asilo</h3>
+    <p>En nuestra biblioteca también encontrarás componentes y referencias para tu próximo diseño.</p>
+    <a class="resource-link-cta" href="/recursos">Explorar recursos <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<script>
+  const stage = document.querySelector<HTMLElement>(".resource-stage");
+  const mount = stage?.querySelector<HTMLElement>(".resource-cylinder");
+  if (stage && mount && "IntersectionObserver" in window) {
+    stage.dataset.enhanced = "";
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const cards = Array.from(stage.querySelectorAll("figure"), figure => ({
+        src: figure.querySelector("img")!.src,
+        device: figure.hasAttribute("data-device"),
+        alt: figure.querySelector("img")!.alt,
+        title: figure.querySelector("strong")!.textContent ?? "",
+        subtitle: figure.querySelector("span")!.textContent ?? "",
+      }));
+      try {
+        const { mountCarousel } = await import("./carousel/mount");
+        mountCarousel(mount, cards);
+      } catch {
+        delete stage.dataset.enhanced;
+      }
+    });
+    observer.observe(stage);
+  }
+</script>
+
+<style is:global>
+  .resource-showcase {
+    position: relative;
+    scroll-margin-top: var(--header-h);
+    padding-block: clamp(3rem, 5vw, 5rem);
+    border-block: 1px solid var(--sky-alpha-16);
+    color: var(--cloud);
+    background:
+      radial-gradient(ellipse 57% 41% at 50% 42%, color-mix(in srgb, var(--landing-accent) 38%, transparent), transparent 95%),
+      linear-gradient(180deg, var(--abyss), color-mix(in srgb, var(--periwinkle) 13%, var(--abyss)) 48%, var(--obsidian));
+    text-align: center;
+  }
+  .resource-showcase h2 { font-size: clamp(2.6rem, 5vw, 4.75rem); }
+  .resource-stage { position: relative; width: 100%; height: calc(clamp(36rem, 53vw, 45rem) + 2rem); }
+  .resource-cylinder { position: absolute; inset: 0; visibility: hidden; }
+  .resource-cylinder:has(.circular-carousel[data-ready]) { visibility: visible; }
+  .resource-stage[data-enhanced] .resource-strip { display: none; }
+  .resource-details { padding-top: 1.5rem; }
+  .resource-details h3 { margin: 0; font: 600 clamp(1.25rem, 2.3vw, 2rem)/1.18 var(--font-text); letter-spacing: -.025em; text-wrap: balance; }
+  .resource-details p { max-width: 53ch; margin: .65rem auto .9rem; color: var(--silver); text-wrap: pretty; }
+  .resource-link-cta {
+    display: inline-flex; align-items: center; gap: .75rem; min-height: 44px;
+    color: var(--landing-accent); font-weight: 600; text-underline-offset: .3em;
+  }
+  .resource-strip {
+    list-style: none; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    align-items: center; height: 100%; max-width: 60rem; margin: auto; padding: 0 var(--landing-inset);
+  }
+  .resource-strip:focus-visible { outline: 2px solid var(--landing-accent); outline-offset: -2px; }
+  .resource-strip li { flex: 0 0 min(66%, 220px); scroll-snap-align: center; }
+  .resource-strip figure { margin: 0; }
+  .resource-strip img { display: block; width: 100%; height: auto; aspect-ratio: 428 / 900; object-fit: cover; border-radius: 12px; }
+  .resource-strip figcaption { margin-top: .65rem; }
+  .resource-strip figcaption strong, .resource-cylinder .circular-carousel__title {
+    font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.15 var(--font-text);
+    letter-spacing: -.025em;
+    color: var(--pure);
+  }
+  .resource-strip figcaption span, .resource-cylinder .circular-carousel__subtitle {
+    display: block;
+    margin-top: .375rem;
+    font: 400 1rem/1.4 var(--font-text);
+    letter-spacing: normal;
+    color: var(--silver);
+    opacity: 1;
+  }
+  @media (max-width: 640px) {
+    .resource-stage { height: calc(clamp(29rem, 112vw, 36rem) + 2rem); }
+    .resource-details { padding-top: 1.25rem; }
+  }
+</style>

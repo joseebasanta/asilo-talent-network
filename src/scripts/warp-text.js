@@ -33,26 +33,38 @@ function rasterizeWords(copy, bounds, dpr) {
 
   const style = getComputedStyle(copy);
   ctx.scale(surface.width / bounds.width, surface.height / bounds.height);
-  ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  ctx.letterSpacing = style.letterSpacing;
-  ctx.fillStyle = style.color;
-  const metrics = ctx.measureText("M");
-  const baseline = (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
   const nodes = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
+  let glitchWord = [0, 0, 0, 0];
   while (nodes.nextNode()) {
     const node = nodes.currentNode;
+    const glitch = node.parentElement?.hasAttribute("data-warp-glitch");
+    const nodeStyle = node.parentElement ? getComputedStyle(node.parentElement) : style;
+    ctx.font = `${nodeStyle.fontStyle} ${nodeStyle.fontWeight} ${nodeStyle.fontSize} ${nodeStyle.fontFamily}`;
+    ctx.letterSpacing = nodeStyle.letterSpacing;
+    ctx.fillStyle = nodeStyle.color;
+    const metrics = ctx.measureText("M");
+    const baseline = (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
     for (const word of node.textContent.matchAll(/\S+/g)) {
       range.setStart(node, word.index);
       range.setEnd(node, word.index + word[0].length);
       // If zoom forces a word to break across lines, keep the native heading.
       if (range.getClientRects().length !== 1) return null;
       const rect = range.getBoundingClientRect();
-      const text = style.textTransform === "uppercase" ? word[0].toUpperCase() : word[0];
+      const text = nodeStyle.textTransform === "uppercase" ? word[0].toUpperCase() : word[0];
       ctx.fillText(text, rect.left - bounds.left, rect.top - bounds.top + rect.height / 2 + baseline);
+      if (glitch) {
+        // The uploaded texture is flipped along Y, so shader coordinates start at the bottom.
+        glitchWord = [
+          (rect.left - bounds.left) / bounds.width,
+          (bounds.bottom - rect.bottom) / bounds.height,
+          (rect.right - bounds.left) / bounds.width,
+          (bounds.bottom - rect.top) / bounds.height,
+        ];
+      }
     }
   }
-  return surface;
+  return { surface, glitchWord };
 }
 
 export function initWarpText(heading) {
@@ -86,7 +98,7 @@ function animateHeading(heading, copy, canvas) {
   for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) {
     gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
   }
-  const uniform = Object.fromEntries(["uResolution", "uTime", "uIntro"]
+  const uniform = Object.fromEntries(["uResolution", "uTime", "uIntro", "uGlitchWord"]
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const events = new AbortController();
   const options = { signal: events.signal };
@@ -117,11 +129,13 @@ function animateHeading(heading, copy, canvas) {
     const image = rasterizeWords(copy, bounds, Math.min(devicePixelRatio, 2));
     ready = Boolean(image);
     if (image) {
-      canvas.width = image.width;
-      canvas.height = image.height;
+      const { surface, glitchWord } = image;
+      canvas.width = surface.width;
+      canvas.height = surface.height;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uniform.uResolution, canvas.width, canvas.height);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.uniform4fv(uniform.uGlitchWord, glitchWord);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, surface);
     } else {
       delete heading.dataset.ready;
     }

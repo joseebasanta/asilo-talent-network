@@ -1,10 +1,14 @@
 ---
+import FooterHands from "./FooterHands.astro";
+import FooterGradient from "./FooterGradient.astro";
 import CommunityForm from "./CommunityForm.astro";
 interface Props { home?: boolean; }
 const { home = false } = Astro.props;
 ---
-    <footer class="site-footer"={!home || undefined}>
-      <canvas class="footer-ascii" data-ascii-src="/bg-2-footer.png" aria-hidden="true"></canvas>
+    <footer class:list={["site-footer", { "home-footer": home }]}>
+      {home ? <FooterGradient /> : <canvas class="footer-ascii" data-ascii-src="/bg-2-footer.png" aria-hidden="true"></canvas>}
+      <slot />
+      {home && <FooterHands />}
       <div class="footer-inner">
         <div class="footer-brand">
           <p class="footer-eyebrow">Impulsado por <a class="asilo-digital-link" href="https://www.asilodigital.com/">Asilo Digital</a></p>

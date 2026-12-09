@@ -1,0 +1,76 @@
+<div class="footer-hands" aria-hidden="true">
+  <span class="hand human"></span>
+  <span class="hand robot"></span>
+</div>
+
+<style>
+  .footer-hands {
+    position: relative;
+    pointer-events: none;
+    opacity: .46;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    grid-template-rows: minmax(0, 1fr);
+    height: clamp(11rem, 16vw, 19rem);
+  }
+  .hand {
+    position: relative;
+    width: calc(100% + 1px);
+    aspect-ratio: 760 / 1024;
+    isolation: isolate;
+    background: color-mix(in srgb, var(--hand-tint) 72%, var(--abyss));
+    mask: var(--art) center / 100% 100% no-repeat;
+  }
+  .hand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/landing/bayer-8.png") 0 0 / 16px 16px repeat,
+      var(--art) center / 100% 100% no-repeat, black;
+    filter: contrast(256);
+    mix-blend-mode: multiply;
+  }
+  .human {
+    --hand-tint: var(--landing-accent);
+    --art: url("/landing/footer-hand-human.webp");
+    --entry-x: -19%;
+    --entry-y: -12%;
+  }
+  .robot {
+    --hand-tint: var(--periwinkle);
+    --art: url("/landing/footer-hand-robot.webp");
+    --entry-x: 19%;
+    --entry-y: 12%;
+    justify-self: end;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-hands[data-waiting] .hand {
+      opacity: 0;
+      transform: translate(var(--entry-x), var(--entry-y));
+    }
+    .footer-hands[data-entered] .hand {
+      animation: reach 4s ease-in-out backwards;
+    }
+    .footer-hands[data-entered] .robot { animation-duration: 3.68s; animation-delay: 320ms; }
+  }
+  @keyframes reach {
+    from { opacity: 0; transform: translate(var(--entry-x), var(--entry-y)); }
+    25% { opacity: 1; }
+    to { opacity: 1; transform: translate(0, 0); }
+  }
+</style>
+
+<script>
+  const hands = document.querySelector(".footer-hands");
+  if (hands && "IntersectionObserver" in window) {
+    hands.setAttribute("data-waiting", "");
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      hands.removeAttribute("data-waiting");
+      hands.setAttribute("data-entered", "");
+      observer.disconnect();
+    }, { threshold: 0.12 });
+    observer.observe(hands);
+  }
+</script>
