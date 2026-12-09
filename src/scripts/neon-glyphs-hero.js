@@ -375,9 +375,9 @@ void main() {
     lightAt(ub).b * edgeMask(ub)
   );
 
-  // Smooth gradient from pure black (#000000) at the bottom up to --bg (#000a11) above
+  // Smooth gradient from pure black (#000000) at the bottom up to Origin --obsidian (#0f1011) above
   vec3 bottomBlack = vec3(0.0, 0.0, 0.0);
-  vec3 topBg = vec3(0.0, 0.0392, 0.0667);
+  vec3 topBg = vec3(0.0588, 0.0627, 0.0667);
   float verticalGrad = smoothstep(0.0, 0.58, uv.y);
   vec3 ground = mix(bottomBlack, topBg, verticalGrad);
 
@@ -540,8 +540,8 @@ function render2DFallback(canvas, container) {
 
   const grad = ctx.createLinearGradient(0, h, 0, 0);
   grad.addColorStop(0, "#000000");
-  grad.addColorStop(0.58, "#000a11");
-  grad.addColorStop(1, "#000a11");
+  grad.addColorStop(0.58, "#0f1011");
+  grad.addColorStop(1, "#0f1011");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 }

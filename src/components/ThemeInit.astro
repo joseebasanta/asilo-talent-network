@@ -1,0 +1,14 @@
+---
+// Set the account hint before first paint.
+---
+<script is:inline>
+  (function () {
+    // Session hint so the header never flashes the wrong buttons (mock store).
+    var auth = "out";
+    try {
+      var raw = localStorage.getItem("asilo.mock.accounts.v1");
+      if (raw && JSON.parse(raw).sessionAccountId) auth = "in";
+    } catch (e) {}
+    document.documentElement.dataset.auth = auth;
+  })();
+</script>

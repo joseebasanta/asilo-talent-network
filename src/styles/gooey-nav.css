@@ -4,14 +4,14 @@
   --gn-font: 14px;
   --gn-x: 16px;
   --gn-y: 9px;
-  --gn-frame: rgba(18, 26, 38, 0.68);
-  --gn-frame-edge: rgba(255, 255, 255, 0.09);
+  --gn-frame: rgba(24, 25, 27, 0.72);
+  --gn-frame-edge: rgba(255, 255, 255, 0.1);
   --gn-frame-highlight: rgba(255, 255, 255, 0.08);
   --gn-frame-shadow:
-    0 22px 44px -20px rgba(0, 0, 0, 0.82),
-    0 6px 16px -8px rgba(0, 0, 0, 0.55);
-  --gn-ink: #f4f4f5;
-  --gn-muted: rgba(244, 244, 245, 0.66);
+    0 18px 36px -18px rgba(0, 0, 0, 0.78),
+    0 6px 14px -8px rgba(0, 0, 0, 0.45);
+  --gn-ink: #f5f5f7;
+  --gn-muted: rgba(245, 245, 247, 0.66);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -109,7 +109,7 @@ html:has(#site-gooey-nav[data-jump]) { scroll-behavior: auto; }
 .gooey-nav[data-flying] .gooey-nav__item[data-active] .gooey-nav__link,
 .gooey-nav[data-flying] .gooey-nav__link:is(:hover, :focus-visible) {
   background: transparent;
-  color: var(--slate-0);
+  color: #ffffff;
 }
 
 .gooey-nav__link:focus-visible {

@@ -1,0 +1,42 @@
+[
+  {
+    "title": "30X",
+    "href": "https://30x.com/",
+    "logoUrl": "/landing/30x.png"
+  },
+  {
+    "title": "Cashea",
+    "href": "https://www.cashea.app/",
+    "logoUrl": "/landing/cashea.png"
+  },
+  {
+    "title": "Cognition",
+    "href": "https://cognition.ai/",
+    "logoUrl": "/landing/cognition.png"
+  },
+  {
+    "title": "Binance",
+    "href": "https://www.binance.com/",
+    "logoUrl": "/landing/binance.png"
+  },
+  {
+    "title": "Outlayr",
+    "href": "https://tryoutlayr.com/",
+    "logoUrl": "/landing/outlayr.png"
+  },
+  {
+    "title": "Propiedash",
+    "href": "https://propiedash.com/",
+    "logoUrl": "/landing/propiedash.png"
+  },
+  {
+    "title": "Suelo",
+    "href": "https://suelo.casa/",
+    "logoUrl": "/landing/suelo.png"
+  },
+  {
+    "title": "Orzatty",
+    "href": "https://orzatty.com/",
+    "logoUrl": "/landing/orzatty.png"
+  }
+]
