@@ -126,9 +126,9 @@ a { color: inherit; }
   left: 0;
   z-index: 10;
   width: 100%;
-  background: rgba(var(--bg-rgb), 0.55);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
+  background: rgba(var(--bg-rgb), 0.76);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--sky-alpha-10);
   transition: background 0.25s ease, border-color 0.25s ease;
 }

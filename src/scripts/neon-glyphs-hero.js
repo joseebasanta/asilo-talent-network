@@ -83,6 +83,7 @@ uniform float uPixelate;
 uniform float uHoverStart;
 uniform float uHoverScale;
 uniform float uHoverOpacity;
+uniform float uMaxSteps;
 out vec4 outColor;
 
 float h21(vec2 p) {
@@ -139,7 +140,7 @@ void main() {
     return;
   }
   float stepLen = 0.5 * uCell;
-  float count = min(ceil((tFar - tNear) / stepLen), ${MAX_STEPS.toFixed(1)});
+  float count = min(ceil((tFar - tNear) / stepLen), min(uMaxSteps, ${MAX_STEPS.toFixed(1)}));
   vec3 right = normalize(cross(rd, vec3(0.0, 1.0, 0.0)));
   vec3 up = cross(right, rd);
   float jitter = fract(52.9829189 * fract(dot(frag, vec2(0.06711056, 0.00583715))));
@@ -412,6 +413,7 @@ const SCENE_UNIFORMS = [
   "uHoverStart",
   "uHoverScale",
   "uHoverOpacity",
+  "uMaxSteps",
 ];
 
 const PROGRAMS = {
@@ -725,18 +727,33 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
     state.targets = null;
   };
 
+  const coarsePointer = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  const lowCores = typeof navigator !== "undefined" && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
+  const isConstrainedDevice = () => coarsePointer || lowCores || state.width <= 768;
+
   const syncTargets = () => {
     const w = canvas.width;
     const h = canvas.height;
-    if (state.targets && state.targets.width === w && state.targets.height === h) return;
+    const constrained = isConstrainedDevice();
+    const bloomLevels = constrained ? 4 : BLOOM_LEVELS;
+    if (
+      state.targets &&
+      state.targets.width === w &&
+      state.targets.height === h &&
+      state.targets.levels.length === bloomLevels
+    ) {
+      return;
+    }
     freeTargets();
-    const quality = Math.min(1, 1.5 / Math.max(state.ratio, 1));
+    const pixelBudget = constrained ? 550000 : 1400000;
+    const budgetScale = Math.min(1, Math.sqrt(pixelBudget / Math.max(1, w * h)));
+    const quality = Math.min(constrained ? 0.75 : 1, 1.5 / Math.max(state.ratio, 1), budgetScale);
     const sw = Math.max(1, Math.round(w * quality));
     const sh = Math.max(1, Math.round(h * quality));
     const levels = [];
     let lw = sw;
     let lh = sh;
-    for (let i = 0; i < BLOOM_LEVELS; i++) {
+    for (let i = 0; i < bloomLevels; i++) {
       lw = Math.max(1, Math.round(lw / 2));
       lh = Math.max(1, Math.round(lh / 2));
       levels.push({ a: makeTarget(lw, lh), b: makeTarget(lw, lh) });
@@ -817,6 +834,7 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
     gl.uniform1f(u.uHoverStart, s.hoverGlyphStart ?? 0);
     gl.uniform1f(u.uHoverScale, s.hoverGlyphScale ?? 0.74);
     gl.uniform1f(u.uHoverOpacity, s.hoverGlyphOpacity ?? 1.18);
+    gl.uniform1f(u.uMaxSteps, isConstrainedDevice() ? 32 : MAX_STEPS);
     gl.uniform1f(u.uBrightness, s.brightness);
     gl.uniform1f(u.uSeed, (s.variation % 1000) * 13.37);
     gl.uniform3fv(u.uColors, colorData);
@@ -915,10 +933,18 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
     return finishAll();
   };
 
+  let cachedRect = null;
+  const refreshRect = () => {
+    cachedRect = container.getBoundingClientRect();
+  };
+
   const resize = () => {
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
-    const base = Math.min(window.devicePixelRatio || 1, 2);
+    state.width = width;
+    state.height = height;
+    const maxDpr = isConstrainedDevice() ? 1.25 : 2;
+    const base = Math.min(window.devicePixelRatio || 1, maxDpr);
     const longest = Math.max(width, height) * base;
     const ratio = longest > MAX_RENDER_DIM ? (base * MAX_RENDER_DIM) / longest : base;
     const pixelWidth = Math.max(1, Math.round(width * ratio));
@@ -927,10 +953,9 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
       canvas.width = pixelWidth;
       canvas.height = pixelHeight;
     }
-    state.width = width;
-    state.height = height;
     state.ratio = pixelHeight / height;
     state.fresh = true;
+    refreshRect();
     if (ready()) render(0);
   };
 
@@ -1005,13 +1030,14 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
   };
 
   const locate = (event) => {
-    const rect = container.getBoundingClientRect();
+    const rect = cachedRect ?? container.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
   };
 
   const onPointerMove = (event) => {
+    if (!visible || document.hidden || !s.mouseInteraction) return;
     const spot = locate(event);
     state.pointer.x = spot.x;
     state.pointer.y = spot.y;
@@ -1020,13 +1046,14 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
   };
 
   const onPointerDown = (event) => {
-    if (!s.mouseInteraction || !s.burstOnClick || event.button !== 0 || reduce) return;
+    if (!visible || !s.mouseInteraction || !s.burstOnClick || event.button !== 0 || reduce) return;
     if (
       event.target instanceof Element &&
       event.target.closest('a, button, input, textarea, select, label, [role="button"]')
     ) {
       return;
     }
+    refreshRect();
     const spot = locate(event);
     if (!spot.inside) return;
     state.pointer.x = spot.x;
@@ -1034,6 +1061,10 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
     state.pointer.inside = true;
     queueBurst(state, project(spot.x, spot.y));
     wake();
+  };
+
+  const onScroll = () => {
+    if (visible) cachedRect = null;
   };
 
   const onPointerLeave = () => {
@@ -1066,6 +1097,7 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
 
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("scroll", onScroll, { passive: true });
   document.documentElement.addEventListener("pointerleave", onPointerLeave);
   document.addEventListener("visibilitychange", onVisibility);
   canvas.addEventListener("webglcontextlost", onLost);
@@ -1080,6 +1112,7 @@ export function initNeonGlyphsHero(container, userConfig = {}) {
     io.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerdown", onPointerDown);
+    window.removeEventListener("scroll", onScroll);
     document.documentElement.removeEventListener("pointerleave", onPointerLeave);
     document.removeEventListener("visibilitychange", onVisibility);
     canvas.removeEventListener("webglcontextlost", onLost);

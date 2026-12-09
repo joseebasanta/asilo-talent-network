@@ -5,7 +5,7 @@
 }
 .landing-wrap { width: min(100% - 2 * var(--landing-inset), 74rem); margin-inline: auto; }
 
-.landing-hero { position: relative; isolation: isolate; overflow: hidden; }
+.landing-hero { position: relative; isolation: isolate; overflow: hidden; contain: layout paint; }
 .landing-skyline {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
@@ -56,7 +56,7 @@
 }
 .landing-stats dt { order: 1; color: var(--blue-700); font: 500 clamp(.68rem, 1.2vw, .8rem)/1.2 var(--font-mono); text-transform: uppercase; }
 
-.landing-vision { background: var(--abyss); }
+.landing-vision { background: var(--abyss); contain: layout style; }
 .landing-vision-inner {
   padding-block: clamp(4rem, 9vw, 8rem); display: grid;
   grid-template-columns: minmax(0, .83fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center;
@@ -80,7 +80,7 @@
       color: transparent;
       filter: drop-shadow(0 0 .18em color-mix(in srgb, var(--landing-accent) 60%, transparent));
     }
-    @media (prefers-reduced-motion: no-preference) {
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
       .landing-vision .gradient-text {
         animation: vision-gradient 13.5s ease-in-out -6.75s infinite alternate paused;
       }
@@ -110,7 +110,7 @@
 }
 .landing-pillars p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--blue-700); }
 
-.landing-projects { scroll-margin-top: 5rem; padding-block: clamp(4rem, 8vw, 7rem); }
+.landing-projects { scroll-margin-top: 5rem; padding-block: clamp(4rem, 8vw, 7rem); contain: layout style; }
 .landing-logo-grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0;
   margin: 2rem 0; gap: 1px; border: 1px solid var(--sky-alpha-16);

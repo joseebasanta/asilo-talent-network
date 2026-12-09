@@ -446,11 +446,15 @@ export function mountMicroSlats(container) {
     fluidTexel.value = [1 / w, 1 / h];
   };
 
+  const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
   let resizePending = false;
   const applyResize = () => {
     width = Math.max(1, container.clientWidth);
     height = Math.max(1, container.clientHeight);
-    renderer.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
+    const constrained = coarsePointer || width <= 420;
+    const maxDpr = constrained ? 1.5 : 2;
+    const budget = constrained ? 1.2e6 : PIXEL_BUDGET;
+    renderer.dpr = Math.min(window.devicePixelRatio || 1, maxDpr, Math.sqrt(budget / (width * height)));
     renderer.setSize(width, height);
     buildFluid();
   };
@@ -507,7 +511,8 @@ export function mountMicroSlats(container) {
     f.pressure.swap();
 
     pressurePass.program.uniforms.uDivergence.value = f.divergence.texture;
-    for (let i = 0; i < PRESSURE_STEPS; i++) {
+    const pressureSteps = coarsePointer ? 8 : PRESSURE_STEPS;
+    for (let i = 0; i < pressureSteps; i++) {
       pressurePass.program.uniforms.uPressure.value = f.pressure.read.texture;
       run(pressurePass, f.pressure.write);
       f.pressure.swap();
@@ -656,6 +661,7 @@ export function mountMicroSlats(container) {
   };
 
   const onPointerMove = e => {
+    if (!visible || document.hidden || !fluid) return;
     const spot = locate(e);
     if (!fluid || !spot.inside) {
       pointer.tracked = false;
@@ -670,6 +676,7 @@ export function mountMicroSlats(container) {
   };
 
   const onPointerDown = e => {
+    if (!visible || document.hidden || !fluid) return;
     const spot = locate(e);
     if (!fluid || !spot.inside) return;
     splashTurn += 2.39996;

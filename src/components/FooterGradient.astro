@@ -12,14 +12,16 @@
     opacity: .66;
   }
 
-  /* Threshold the horizon against a half-opacity Bayer matrix, then tint the lit pixels. */
+  /* Threshold the horizon against a half-opacity Bayer matrix, then tint the lit pixels.
+     Move an oversized layer with transform (compositor-only) instead of animating
+     background-position (which triggers a full-footer repaint + contrast(256) every frame). */
   .footer-dither::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: -10% 0;
     background-image: url("/landing/bayer-8.png"),
       radial-gradient(ellipse 100% 106% at 50% 0%, #000 35%, #151515 56%, #595959 81%, #959595 100%);
-    background-size: 16px 16px, 100% 110%;
+    background-size: 16px 16px, 100% 100%;
     background-repeat: repeat, no-repeat;
     filter: contrast(256);
     mix-blend-mode: multiply;
@@ -27,13 +29,14 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .footer-dither[data-visible]::before {
+      will-change: transform;
       animation: footer-horizon 16s ease-in-out infinite alternate;
     }
   }
 
   @keyframes footer-horizon {
-    from { background-position: 0 0, center top; }
-    to { background-position: 0 0, center bottom; }
+    from { transform: translate3d(0, 6%, 0); }
+    to { transform: translate3d(0, -6%, 0); }
   }
 </style>
 

@@ -41,7 +41,7 @@
 :is(.join, .button, .prj-cta, .modal-submit, .modal-cancel,
 .modal-success-done, .modal-success-secondary, .modal-close, .search-submit) {
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
-    transform 180ms var(--ease-out), box-shadow 180ms ease;
+    transform 180ms var(--ease-out);
 }
 :is(.join, .button, .prj-cta, .modal-submit, .modal-cancel,
 .modal-success-done, .modal-success-secondary, .modal-close, .search-submit):active:not(:disabled):not([aria-disabled="true"]) {

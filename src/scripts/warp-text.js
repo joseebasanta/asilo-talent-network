@@ -126,7 +126,8 @@ function animateHeading(heading, copy, canvas) {
   function resize() {
     if (events.signal.aborted) return;
     const bounds = heading.getBoundingClientRect();
-    const image = rasterizeWords(copy, bounds, Math.min(devicePixelRatio, 2));
+    const maxDpr = matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
+    const image = rasterizeWords(copy, bounds, Math.min(devicePixelRatio || 1, maxDpr));
     ready = Boolean(image);
     if (image) {
       const { surface, glitchWord } = image;

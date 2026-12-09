@@ -695,6 +695,9 @@ const CircularCarousel = ({
       return busy;
     };
 
+    const lastDepth = new Float32Array(64).fill(-1);
+    const shadeCache = new WeakMap<HTMLElement, HTMLElement[]>();
+
     const render = (s: Settings, now: number) => {
       const elapsed = state.intro ? now - state.intro.start : 0;
       const swell = 1 + s.stretch * 0.12 * Math.min(1, Math.abs(state.velocity) / 420);
@@ -742,7 +745,22 @@ const CircularCarousel = ({
         const facing = Math.cos(world * TO_RAD);
         if (s.layout.inward) card.style.visibility = Math.abs(world) > 86 ? 'hidden' : '';
         const fade = s.depthFade * Math.pow((1 - facing) / 2, 1.25);
-        card.style.setProperty('--cc-depth', fade.toFixed(3));
+        // Quantize to 2% steps and skip writes when unchanged to prevent per-frame
+        // inherited CSS variable style cascades across all tile descendants.
+        const quantized = Math.round(fade * 50) / 50;
+        if (index < lastDepth.length && lastDepth[index] === quantized) continue;
+        if (index < lastDepth.length) lastDepth[index] = quantized;
+        const value = quantized.toFixed(2);
+        if (card.hasAttribute('data-device')) {
+          card.style.setProperty('--cc-depth', value);
+        } else {
+          let shades = shadeCache.get(card);
+          if (!shades) {
+            shades = Array.from(card.querySelectorAll<HTMLElement>('.circular-carousel__shade'));
+            shadeCache.set(card, shades);
+          }
+          for (let j = 0; j < shades.length; j++) shades[j].style.opacity = value;
+        }
       }
 
       const index = ((Math.round(-state.angle / s.step) % s.count) + s.count) % s.count || 0;
