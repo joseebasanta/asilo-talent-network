@@ -21,7 +21,7 @@ describe("public shell", () => {
     const html = await renderShell();
 
     expect(html).toContain('<html lang="es">');
-    expect(html).toContain("La comunidad de<br>builders de Venezuela");
+    expect(html).toMatch(/<h1 id="hero-title" class="warp-text">\s*<span class="warp-text-copy">La comunidad de<br> builders de Venezuela<\/span>\s*<canvas aria-hidden="true"><\/canvas>\s*<\/h1>/);
     expect(html).toContain('class="hero-eyebrow-count">+180</span>');
     expect(html).toMatch(/<main\b/);
     expect(html).toContain("Navegación principal");
@@ -30,14 +30,30 @@ describe("public shell", () => {
   it("preserves the live navigation and institutional sections", async () => {
     const html = await renderShell();
 
-    for (const label of ["Comunidad", "Proyectos", "Sobre nosotros", "Únete"]) {
+    for (const label of ["Comunidad", "Proyectos", "Sobre nosotros", "Recursos", "Únete"]) {
       expect(html).toContain(label);
     }
+    expect(html).toContain('id="site-gooey-nav"');
+    expect(html).toContain("gooey-nav--md gooey-nav--framed");
+    expect(html).toContain('data-initial-index="0"');
+    expect(html).toContain('class="gooey-nav__canvas" aria-hidden="true"');
+    expect(html).toMatch(/data-gooey-index="0" data-active(?:="")?>/);
     expect(html).toContain("¿QUE HACEMOS?");
     expect(html).toContain("Reunir el talento");
     expect(html).toContain("Dinamizar las relaciones");
     expect(html).toContain("Acelerar el aprendizaje");
     expect(html).toContain("¿Qué es ASILO Builders?");
+  });
+
+  it("shows five pending community posts without attributing invented quotes", async () => {
+    const html = await renderShell();
+    const section = html.match(/<section[^>]*aria-labelledby="voices-title"[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(section).toContain("Voces de la comunidad en X");
+    expect(section.match(/Publicación pendiente/g)).toHaveLength(5);
+    for (const name of ["Cashea", "Yummy", "Casa212", "Outlyar", "Orzatty"]) {
+      expect(section).toContain(`>${name}</p>`);
+    }
+    expect(section).not.toMatch(/<blockquote\b|<a\b/);
   });
 
   it("declares dark theme metadata and a static favicon", async () => {
@@ -87,11 +103,11 @@ describe("public shell", () => {
     }
   });
 
-  it("renders a decorative ASCII hero canvas and stays clear of Appwrite runtime", async () => {
+  it("renders a decorative hero canvas and stays clear of Appwrite runtime", async () => {
     const html = await renderShell();
 
     // SSR must ship the hero background canvas, hidden from assistive tech.
-    expect(html).toMatch(/<canvas\b[^>]*\bid="ascii"/);
+    expect(html).toMatch(/<canvas\b[^>]*\bid="hero-neon"/);
     expect(html).toMatch(/<canvas\b[^>]*\baria-hidden="true"/);
 
     // The static shell carries no dropped Appwrite/Supabase runtime and performs

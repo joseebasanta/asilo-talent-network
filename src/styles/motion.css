@@ -59,13 +59,13 @@
 .cat-checkbox:not(:checked) + .cat-box .cat-check { transform: scale(.6); opacity: 0; }
 .prj-ext-icon { transition: opacity 180ms ease, transform 220ms var(--ease-out); transform: translate(-3px, 3px); }
 .prj-item:is(:hover, :focus-visible) .prj-ext-icon { opacity: 1; transform: translate(0, 0); }
-.nav-links a { position: relative; }
-.nav-links a::after {
+.nav-links:not(.gooey-nav) a { position: relative; }
+.nav-links:not(.gooey-nav) a::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px;
   background: currentColor; transform: scaleX(0); transform-origin: left;
   transition: transform 220ms var(--ease-out);
 }
-.nav-links a:is(:hover, :focus-visible, [aria-current="page"])::after { transform: scaleX(1); }
+.nav-links:not(.gooey-nav) a:is(:hover, :focus-visible, [aria-current="page"])::after { transform: scaleX(1); }
 @media (hover: hover) and (pointer: fine) {
   :is(.join, .button, .qeb-cta, .prj-cta, .modal-submit, .modal-success-done, .modal-success-secondary):hover:not(:active):not(:disabled):not([aria-disabled="true"]) { transform: translateY(-2px); }
   .modal-close:hover { transform: rotate(90deg); }

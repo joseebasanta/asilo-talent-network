@@ -3,8 +3,10 @@ import "../styles/fonts.css";
 import "../styles/global.css";
 import "../styles/motion.css";
 import SiteHeader from "../components/SiteHeader.astro";
+import WarpText from "../components/WarpText.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SeoHead from "../components/SeoHead.astro";
+import CommunityVoices from "../components/CommunityVoices.astro";
 import ProjectDirectory from "../components/ProjectDirectory.astro";
 import { loadApprovedProjects } from "../lib/projects-loader";
 
@@ -40,8 +42,8 @@ const pageDescription =
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <SiteHeader home />
     <main id="contenido">
-      <div class="hero">
-        <canvas id="ascii" data-ascii-src="/ascii-skyline.png" aria-hidden="true"></canvas>
+      <div class="hero" id="hero-stage">
+        <canvas id="hero-neon" class="hero-neon-canvas" aria-hidden="true"></canvas>
         <div class="hero-veil" aria-hidden="true"></div>
         <section class="hero-content" aria-labelledby="hero-title">
         <p class="hero-eyebrow">
@@ -52,7 +54,7 @@ const pageDescription =
           <span class="hero-eyebrow-label">Builders forman parte</span>
           <img class="hero-eyebrow-brace" src="/icon-bracket-right.svg" alt="" aria-hidden="true" width="8" height="24" />
         </p>
-        <h1 id="hero-title">La comunidad de<br />builders de Venezuela</h1>
+        <WarpText id="hero-title">La comunidad de<br /> builders de Venezuela</WarpText>
         <p class="hero-sub">
           Un espacio donde construir productos y crecer con IA es nuestro día a día. Impulsado por <a class="asilo-digital-link" href="https://www.asilodigital.com/">Asilo Digital</a>.
         </p>
@@ -114,6 +116,7 @@ const pageDescription =
       </div>
     </section>
     <ProjectDirectory projects={projects} />
+    <CommunityVoices />
     <section class="cta" id="unete-cta" aria-labelledby="cta-title">
       <div class="cta-inner">
         <div class="cta-titles">
@@ -131,8 +134,34 @@ const pageDescription =
     </main>
     <SiteFooter home />
     <script>
-      import { initAsciiCursor } from "../scripts/ascii-cursor.js";
-      initAsciiCursor();
+      import { initNeonGlyphsHero } from "../scripts/neon-glyphs-hero.js";
+      import { HERO_GLYPHS, DEV_GLYPH_START } from "../scripts/venezuelan-glyphs.js";
+      initNeonGlyphsHero(document.getElementById("hero-stage"), {
+        colors: ["#fafcff", "#dde4ee", "#b6c0cf", "#8b95a5", "#606978"],
+        touchColors: ["#ffd426", "#2979ff", "#ff293b"],
+        customGlyphs: HERO_GLYPHS,
+        hoverGlyphStart: DEV_GLYPH_START,
+        hoverGlyphScale: 0.74,
+        hoverGlyphOpacity: 1.18,
+        pixelate: 0,
+        cellSize: 22,
+        depth: 12,
+        tilt: 25,
+        turn: -18,
+        perspective: 60,
+        sway: 0.45,
+        density: 0.017,
+        speed: 0.14,
+        trails: 0.36,
+        glow: 0.58,
+        brightness: 0.72,
+        flicker: 0.14,
+        scramble: 0.04,
+        fade: 0.75,
+        aberration: 0.1,
+        mouseInteraction: true,
+        burstOnClick: true,
+      });
       import "../scripts/scroll-reveal.js";
     </script>
   </body>

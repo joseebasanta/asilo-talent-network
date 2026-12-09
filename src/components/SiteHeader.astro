@@ -1,4 +1,6 @@
 ---
+import "../styles/gooey-nav.css";
+
 interface Props { home?: boolean; }
 const { home = false } = Astro.props;
 const path = Astro.url?.pathname ?? "/";
@@ -10,18 +12,42 @@ const links = [
   { label: "Sobre nosotros", href: home ? "#que-es-asilo" : "/#que-es-asilo" },
   { label: "Recursos", href: "/recursos", current: isPath("/recursos") },
 ];
+const initialIndex = Math.max(0, links.findIndex((link) => link.current));
 const joinHref = home ? "#unete" : "/#unete";
 const joinIcon = "M4.8 13.1H13.2V14.5H4.8V13.1ZM4.8 0.5H13.2V1.9H4.8V0.5ZM13.2 1.9H14.6V3.3H13.2V1.9ZM3.4 1.9H4.8V3.3H3.4V1.9ZM3.4 11.7H4.8V13.1H3.4V11.7ZM13.2 11.7H14.6V13.1H13.2V11.7ZM2 3.3H3.4V11.7H2V3.3ZM14.6 3.3H16V11.7H14.6V3.3ZM5.5 8.2H6.9V9.6H5.5V8.2ZM6.9 9.6H11.1V11H6.9V9.6ZM11.1 8.2H12.5V9.6H11.1V8.2ZM6.2 4.7H7.6V6.1H6.2V4.7ZM10.4 4.7H11.8V6.1H10.4V4.7Z";
 ---
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="header-inner">
         <a class="brand" href={home ? "#contenido" : "/"} aria-label="Asilo Builders, inicio">
           <img class="brand-mark" src="/logo-asilo-builders.svg" alt="" aria-hidden="true" />
         </a>
-        <nav class="nav-links" aria-label="Navegación principal">
-          {links.map((link) => (
-            <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>
-          ))}
+        <nav
+          class="nav-links gooey-nav gooey-nav--md gooey-nav--framed"
+          id="site-gooey-nav"
+          data-initial-index={initialIndex}
+          aria-label="Navegación principal"
+        >
+          <span class="gooey-nav__rim" aria-hidden="true"></span>
+          <div class="gooey-nav__stage">
+            <canvas class="gooey-nav__canvas" aria-hidden="true"></canvas>
+            <ul class="gooey-nav__list">
+              {links.map((link, index) => (
+                <li
+                  class="gooey-nav__item"
+                  data-gooey-index={index}
+                  data-active={index === initialIndex ? "" : undefined}
+                >
+                  <a
+                    class="gooey-nav__link"
+                    href={link.href}
+                    aria-current={link.current ? "page" : undefined}
+                  >
+                    <span class="gooey-nav__label">{link.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </nav>
         <a class="join" href={joinHref}>
           Únete
@@ -50,6 +76,22 @@ const joinIcon = "M4.8 13.1H13.2V14.5H4.8V13.1ZM4.8 0.5H13.2V1.9H4.8V0.5ZM13.2 1
       </div>
     </header>
     <script>
+      import { initGooeyNav } from "../scripts/gooey-nav.js";
+
+      const gooeyNav = document.getElementById("site-gooey-nav");
+      if (gooeyNav) {
+        initGooeyNav(gooeyNav);
+      }
+
+      const header = document.getElementById("site-header");
+      if (header) {
+        const updateScrolled = () => {
+          header.classList.toggle("is-scrolled", window.scrollY > 24);
+        };
+        updateScrolled();
+        window.addEventListener("scroll", updateScrolled, { passive: true });
+      }
+
       // Enhance the native <details> menu: close on link click, Esc, or outside click.
       const menu = document.getElementById("nav-menu") as HTMLDetailsElement | null;
       if (menu) {

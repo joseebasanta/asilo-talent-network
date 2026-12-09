@@ -1,5 +1,14 @@
-.projects-page .site-header { position: relative; border-bottom: 1px solid var(--sky-alpha-10); }
-.projects-page .nav-links [aria-current="page"] { color: var(--blue-500); }
+.projects-page .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  pointer-events: auto;
+  background: rgba(0, 10, 17, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--sky-alpha-10);
+}
+.projects-page .nav-links:not(.gooey-nav) [aria-current="page"] { color: var(--blue-500); }
 .projects-page :focus-visible { outline: 2px solid var(--blue-500); outline-offset: 5px; }
 .explore { max-width: 92.5rem; margin: auto; padding: 0 var(--gutter) clamp(3rem, 5vw, 4rem); }
 .explore-intro { padding: 2rem 0 3.5rem; }

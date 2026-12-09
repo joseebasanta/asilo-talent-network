@@ -1,0 +1,113 @@
+---
+const placeholders = [
+  { name: "Cashea", mark: "C", surface: "#dcebc1", ink: "#25351f" },
+  { name: "Yummy", mark: "Y", surface: "#ddd1f9", ink: "#41266b" },
+  { name: "Casa212", mark: "212", surface: "#e9daca", ink: "#513526" },
+  { name: "Outlyar", mark: "O", surface: "#c2e1ea", ink: "#193c48" },
+  { name: "Orzatty", mark: "Oz", surface: "#f0cac1", ink: "#542c28" },
+];
+---
+<section class="voices" aria-labelledby="voices-title">
+  <h2 id="voices-title">Voces de la comunidad en X</h2>
+  <ul class="voices-grid">
+    {placeholders.map(({ name, mark, surface, ink }) => (
+      <li class="voice-card">
+        <span class="voice-x" aria-hidden="true"></span>
+        <p class="voice-copy">Aquí irá la publicación de {name}.</p>
+        <div class="voice-author">
+          <span class="voice-avatar" style={{ backgroundColor: surface, color: ink }} aria-hidden="true">{mark}</span>
+          <div>
+            <p class="voice-name">{name}</p>
+            <p class="voice-status">Publicación pendiente</p>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .voices {
+    border-top: 1px solid var(--slate-700);
+    padding: clamp(4.5rem, 8vw, 7rem) var(--gutter);
+    background: var(--slate-950);
+  }
+
+  h2 {
+    margin: 0 auto clamp(2rem, 4vw, 3rem);
+    color: var(--blue-50);
+    font: 600 clamp(1.875rem, 3.5vw, 2.5rem)/1.1 var(--font-text);
+    letter-spacing: -.045em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .voices-grid {
+    --gap: 1.125rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+    max-width: 63rem;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .voice-card {
+    position: relative;
+    flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
+    min-width: 0;
+    min-height: 15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--slate-800);
+    border-radius: 1.5rem;
+    background: var(--slate-900);
+    overflow-wrap: anywhere;
+  }
+
+  .voice-x {
+    position: absolute;
+    top: 1.375rem;
+    right: 1.375rem;
+    width: 1rem;
+    height: 1rem;
+    background: var(--slate-600);
+    mask: url("/X.svg") center / contain no-repeat;
+  }
+
+  .voice-copy {
+    padding-right: 1.25rem;
+    color: var(--slate-300);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .voice-author { display: flex; align-items: center; gap: .75rem; }
+  .voice-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: .95rem;
+    letter-spacing: -.06em;
+  }
+  .voice-name { color: var(--blue-50); font-size: .9375rem; font-weight: 500; }
+  .voice-status { color: var(--slate-400); font-size: .875rem; }
+
+  @media (max-width: 54rem) {
+    .voice-card { flex-basis: calc((100% - var(--gap)) / 2); min-height: 12.5rem; }
+  }
+
+  @media (max-width: 36rem) {
+    .voices-grid { --gap: .875rem; }
+    .voice-card { flex-basis: 100%; min-height: 10.5rem; }
+  }
+</style>
